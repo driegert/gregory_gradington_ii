@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Local configuration: hosts, paths, any secrets. Never commit.
+.env
+.env.*
+!.env.example
+
+# Private working notes (machine names, private paths)
+HANDOFF.md
+*.local.md
+
+# Data never lives in this repository. These are belt-and-braces.
+data/
+data.bak-*/
+*.db
+*.sqlite*
+*.pdf
+*.csv
+
+# Quarto
+.quarto/
+*_files/
+
+# Tooling
+.claude/

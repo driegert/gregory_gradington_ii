@@ -1,0 +1,21 @@
+# Gregory Gradington II
+
+Grades Quarto (`.qmd`) statistics assignments with local LLMs, one **atom** at a time. An atom is a single separable marking decision written by the instructor; each gets its own focused model call, and results are combined deterministically.
+
+Status: early. The current work is a test bench for comparing graders; there is no UI yet.
+
+## Principles
+
+- **Student work stays local.** It is only ever sent to hosts on an explicit allowlist. Instructor material (questions, solutions, rubrics) may be sent to a cloud model for drafting atoms; that path never receives student work.
+- **No data in the repository.** The data directory is set by configuration and must be outside the repo.
+- **Measured, not assumed.** Grader choices are settled on the bench, against instructor-labelled verdicts.
+
+## Setup
+
+```bash
+uv sync
+cp .env.example .env   # then edit
+uv run pytest
+```
+
+MIT licensed.
