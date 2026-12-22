@@ -15,6 +15,8 @@ Status: early. The current work is a test bench for comparing graders; there is 
 ```bash
 uv sync
 cp .env.example .env   # then edit
+git config core.hooksPath hooks   # privacy scan on every commit and push
+mkdir -p ~/.config/gg2 && touch ~/.config/gg2/privacy.conf   # your private patterns; see scripts/privacy_scan.py
 uv run pytest
 ```
 
