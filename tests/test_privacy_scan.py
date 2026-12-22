@@ -104,6 +104,10 @@ def test_hook_cli_exit_codes(rules, tmp_path, monkeypatch):
         "cd {top}; cd students; ls",
         "tar --directory=students -cf - .",
         "find / -name a.qmd",
+        "cd sub; cd -; cd students; ls",      # order of directory changes is lost
+        "(cd sub; ls); cd students && ls",
+        "cd sub; cd -; cat students/a.qmd",
+        "; ".join(f"cd d{i}" for i in range(12)),  # too many to follow
     ],
 )
 def test_hook_refuses_indirect_reads(rules, tmp_path, command):

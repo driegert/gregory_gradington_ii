@@ -52,6 +52,7 @@ LOCK_FILES = {"uv.lock"}  # private rules only, with the noise below removed
 LOCK_NOISE = re.compile(r"sha256:[0-9a-f]{64}|https://files\.pythonhosted\.org/\S+|\bsize = \d+|upload-time = \S+")
 BINARY_OK: set[str] = set()  # repository paths of binaries checked by eye
 MAX_READ_BYTES = 20_000_000
+MAX_BASES = 16  # keeps the agent hook well inside its timeout
 COMPRESSED = (b"PK\x03\x04", b"%PDF", b"\x1f\x8b", b"BZh", b"\xfd7zXZ", b"\x28\xb5\x2f\xfd", b"7z\xbc\xaf", b"\xd0\xcf\x11\xe0")
 SCISSORS = "# ------------------------ >8 ------------------------"
 # Commands that read below the directory they are given.
@@ -227,25 +228,32 @@ def hook_verdict(event: dict, rules: Rules) -> str | None:
     words = set().union(*map(_words, strings))
     # Relative paths may start from the working directory, a search tool's
     # `path`, or wherever the command has just changed directory to.
+    # Followed in order, these give the likely directories. Subshells and `cd -`
+    # break that order, so anything that could end up inside student data is
+    # checked from every combination instead.
     bases = [cwd.resolve()]
+    possible = {*bases}
     moves = re.findall(r"\b(?:cd|pushd)\s+(?:--\s+)?[\"']?([^\s;|&\"')]+)", blob)
     for move in [args.get("path"), *moves]:
         if isinstance(move, str):
             bases += [b for b in [_resolve(bases[-1], move)] if b]
-    # Where a command only changes to is a base, not also a path read from the start.
-    words -= {move for move in moves if blob.count(move) == moves.count(move)}
+            possible |= {b for base in possible if (b := _resolve(base, move))}
+            if len(possible) > MAX_BASES:
+                return "the command changes directory too many times to check; split it up"
     # A lone / or ~ is usually division or an R formula, unless a search is given it.
     for lone in ("/", "~"):
         if not re.search(rf"\b{_WALKERS}\b[^|;&\n]*\s{lone}(?:\s|$)", blob) and args.get("path") != lone:
             words.discard(lone)
-    targets = {*bases, *(t for base in bases for word in words if (t := _resolve(base, word)))}
+    targets = {*possible, *(t for base in possible for word in words if (t := _resolve(base, word)))}
+    # Where a command only changes to is a base, not also a path it searches.
+    searched = words - {move for move in moves if blob.count(move) == moves.count(move)}
+    likely = {*bases, *(t for base in bases for word in searched if (t := _resolve(base, word)))}
 
     searches = "pattern" in args or bool(RECURSIVE.search(blob))
     for root in rules.deny_paths:
-        relations = {_relation(target, root) for target in targets}
-        if "inside" in relations:
+        if any(_relation(target, root) == "inside" for target in targets):
             return "that path is inside a directory marked as student data"
-        if searches and "above" in relations:
+        if searches and any(_relation(target, root) == "above" for target in likely):
             return "that search would cover a directory marked as student data"
         if re.search(re.escape(str(root)) + r"(?![\w.-])", blob):
             return "the call names a directory marked as student data"
