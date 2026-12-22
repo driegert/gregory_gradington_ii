@@ -231,7 +231,9 @@ def hook_verdict(event: dict, rules: Rules) -> str | None:
     moves = re.findall(r"\b(?:cd|pushd)\s+(?:--\s+)?[\"']?([^\s;|&\"')]+)", blob)
     for move in [args.get("path"), *moves]:
         if isinstance(move, str):
-            bases += [b for b in (_resolve(base, move) for base in list(bases)) if b]
+            bases += [b for b in [_resolve(bases[-1], move)] if b]
+    # Where a command only changes to is a base, not also a path read from the start.
+    words -= {move for move in moves if blob.count(move) == moves.count(move)}
     # A lone / or ~ is usually division or an R formula, unless a search is given it.
     for lone in ("/", "~"):
         if not re.search(rf"\b{_WALKERS}\b[^|;&\n]*\s{lone}(?:\s|$)", blob) and args.get("path") != lone:

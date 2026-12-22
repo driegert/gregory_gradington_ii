@@ -1,0 +1,83 @@
+# Each mistake edits answer.qmd. `marks` lists only the atoms that lose marks;
+# every other atom must still earn full marks.
+
+[chunk-option-space]
+why = "No space after #|, so Quarto prints the options and drops the caption."
+marks = { "a/chunk-options" = 0, "a/figure-caption" = 0 }
+edits = [{ find = "#| label: fig-heights", replace = "#|label: fig-heights" }]
+
+[axis-labels-missing]
+why = "Axes left as raw column names."
+marks = { "a/axis-labels" = 0 }
+edits = [{ find = """colour = "white") +
+  labs(x = "Height (cm)", y = "Count")""", replace = """colour = "white")""" }]
+
+[axis-labels-lower-case]
+why = "Readable labels, not in title case."
+marks = { "a/axis-labels" = 0.5 }
+edits = [{ find = """labs(x = "Height (cm)", y = "Count")""", replace = """labs(x = "height (cm)", y = "number of students")""" }]
+
+[plot-comment-contradicts]
+why = "The comment does not match the plot."
+marks = { "a/plot-comment" = 0 }
+edits = [{ find = "The heights are centred a little above 180 cm and range from about 167 cm to 202 cm. The shape is roughly symmetric with a single peak.", replace = "The heights are centred near 150 cm and are strongly skewed, with two clear peaks." }]
+
+[hypotheses-reversed]
+why = "Hypotheses point the wrong way; the null still has equality."
+marks = { "b/alternative-direction" = 0 }
+edits = [{ find = '$$H_0: \mu \leq 180 \qquad H_A: \mu > 180$$', replace = '$$H_0: \mu \geq 180 \qquad H_A: \mu < 180$$' }]
+
+[null-equals-only]
+why = "Uses = for a one-sided test; this course requires the full complement."
+marks = { "b/null-sign" = 0 }
+edits = [{ find = '$$H_0: \mu \leq 180 \qquad', replace = '$$H_0: \mu = 180 \qquad' }]
+
+[null-strict]
+why = "Right direction, but the strict inequality is in the null."
+marks = { "b/null-sign" = 0 }
+edits = [{ find = '$$H_0: \mu \leq 180 \qquad H_A: \mu > 180$$', replace = '$$H_0: \mu < 180 \qquad H_A: \mu \geq 180$$' }]
+
+[claim-in-null]
+why = "The claim is the null: wrong direction and a strict null."
+marks = { "b/null-sign" = 0, "b/alternative-direction" = 0 }
+edits = [{ find = '$$H_0: \mu \leq 180 \qquad H_A: \mu > 180$$', replace = '$$H_0: \mu > 180 \qquad H_A: \mu \leq 180$$' }]
+
+[parameter-is-sample-mean]
+why = "Defines mu as a sample statistic."
+marks = { "b/parameter" = 0 }
+edits = [{ find = "of all students at the university.", replace = "of the 40 students in our sample." }]
+
+[assumption-missing-normality]
+why = "Independence only."
+marks = { "c/assumptions" = 0.5 }
+edits = [{ find = " With $n = 40$ and a roughly symmetric histogram, the sample mean should be approximately normal.", replace = "" }]
+
+[test-two-sided]
+why = "Two-sided test for a one-sided question; reported numbers match the output."
+marks = { "c/test" = 0.5 }
+edits = [
+  { find = """, alternative = "greater")""", replace = ")" },
+  { find = "and the p-value is 0.009.", replace = "and the p-value is 0.017." },
+  { find = "at least as large as ours would be 0.009.", replace = "at least as far from 180 cm as ours would be 0.017." },
+  { find = "Since 0.009 is", replace = "Since 0.017 is" },
+]
+
+[p-value-probability-null-true]
+why = "Reads the p-value as the probability that the null is true."
+marks = { "c/p-value-meaning" = 0 }
+edits = [{ find = "If the true mean height were 180 cm, the probability of getting a sample mean at least as large as ours would be 0.009.", replace = "This means there is a 0.9% chance that the null hypothesis is true." }]
+
+[accepts-null]
+why = "Small p-value, but accepts the null; the conclusion is left alone."
+marks = { "c/decision" = 0 }
+edits = [{ find = "we reject the null hypothesis.", replace = "we accept the null hypothesis." }]
+
+[conclusion-claims-proof]
+why = "In context, but claims proof."
+marks = { "c/conclusion" = 0.5 }
+edits = [{ find = "There is evidence that", replace = "This proves that" }]
+
+[no-conclusion]
+why = "Stops at the decision."
+marks = { "c/conclusion" = 0 }
+edits = [{ find = "There is evidence that the mean height of students at the university is more than 180 cm.", replace = "" }]

@@ -128,6 +128,7 @@ def test_hook_allows_ordinary_work(rules, tmp_path):
         "grep -rn atom . | head",
         "grep -c x a.R; Rscript -e 'lm(y ~ x); 4 / 2'",
         "git log --oneline",
+        "cd sub/dir && grep -r x . ; cd ../.. && ls",  # there and back
     ):
         assert ps.hook_verdict({"cwd": str(repo), "tool_input": {"command": command}}, rules[0]) is None, command
     assert ps.hook_verdict({"cwd": str(repo), "tool_input": {"pattern": "**/*.py"}}, rules[0]) is None

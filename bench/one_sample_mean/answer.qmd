@@ -1,0 +1,51 @@
+---
+title: "Student Heights"
+format: gfm
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(infer)
+heights <- read_csv("heights.csv")
+```
+
+## (a)
+
+The histogram below shows the heights of the 40 sampled students.
+
+```{r}
+#| label: fig-heights
+#| fig-cap: "Distribution of height (cm) for a random sample of 40 students."
+heights |>
+  ggplot(aes(x = height_cm)) +
+  geom_histogram(binwidth = 5, boundary = 180, colour = "white") +
+  labs(x = "Height (cm)", y = "Count")
+```
+
+The heights are centred a little above 180 cm and range from about 167 cm to 202 cm. The shape is roughly symmetric with a single peak.
+
+## (b)
+
+Let $\mu$ be the mean height, in cm, of all students at the university.
+
+$$H_0: \mu \leq 180 \qquad H_A: \mu > 180$$
+
+## (c)
+
+The students were randomly sampled, so their heights can be treated as independent. With $n = 40$ and a roughly symmetric histogram, the sample mean should be approximately normal.
+
+```{r}
+#| label: height-test
+heights |>
+  t_test(response = height_cm, mu = 180, alternative = "greater")
+```
+
+The test statistic is $t = 2.49$ with 39 degrees of freedom, and the p-value is 0.009.
+
+If the true mean height were 180 cm, the probability of getting a sample mean at least as large as ours would be 0.009.
+
+Since 0.009 is less than 0.05, we reject the null hypothesis.
+
+There is evidence that the mean height of students at the university is more than 180 cm.

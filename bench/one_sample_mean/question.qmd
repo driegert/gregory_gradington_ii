@@ -1,0 +1,99 @@
+:::::{.question options="q:one-sample-mean"}
+```{r}
+#| include: false
+marks_q <- c(3, 3, 5)
+qi <- 0
+```
+
+An instructor wants to know if the mean height of students at a university is more than 180 cm. A random sample of 40 students was measured. _File required_: `heights.csv`
+
+:::{.subquestion}
+**[`r qi <- qi + 1; marks_q[qi]` marks]**
+Create a histogram of height and comment on what you see.
+:::
+
+:::{.subquestion}
+**[`r qi <- qi + 1; marks_q[qi]` marks]**
+Define the parameter of interest and state the hypotheses for an appropriate test.
+:::
+
+:::{.subquestion}
+**[`r qi <- qi + 1; marks_q[qi]` marks]**
+Perform the test at the 5% significance level. Include your assumptions, what the p-value means, your decision, and a conclusion in context.
+:::
+
+:::{.atom part="a" label="axis-labels" marks="1"}
+Accept fully: both axes have readable labels in title case, not raw column names, and height has its unit (e.g. "Height (cm)", "Count").
+Accept partially (0.5): one axis is labelled this way and the other is not, or both are readable but not in title case.
+Reject: both axes show raw names or defaults such as `height_cm` and `count`.
+:::
+
+:::{.atom part="a" label="figure-caption" marks="1"}
+Accept fully: the rendered figure has a descriptive caption.
+Reject: the rendered figure has no caption, including when a caption was written but did not take effect.
+:::
+
+:::{.atom part="a" label="chunk-options" marks="0.5"}
+Accept fully: no chunk options are printed in the rendered document.
+Reject: a chunk option appears as code in the rendered document, e.g. `#|label: fig-heights` (no space after `#|`).
+:::
+
+:::{.atom part="a" label="plot-comment" marks="0.5"}
+Accept fully: at least one sentence describes the centre, spread or shape of the histogram, consistent with the plot.
+Reject: no comment, or one that contradicts the plot.
+:::
+
+:::{.atom part="b" label="parameter" marks="1"}
+Accept fully: mu is defined as the population mean height of students at the university.
+Accept partially (0.5): the parameter is named but the population or the variable is missing.
+Reject: not defined, or defined as a sample statistic.
+:::
+
+:::{.atom part="b" label="null-sign" marks="1"}
+Judge only which sign the null hypothesis uses. Direction is marked separately.
+
+In this course the null of a one-sided test must cover every value the alternative does not, so "=" alone is marked wrong.
+
+Accept fully: the null hypothesis uses <= or >= with 180.
+Reject: the null uses "=" alone, a strict inequality (< or >) or "not equal", or there is no null.
+:::
+
+:::{.atom part="b" label="alternative-direction" marks="1"}
+Judge only which way the alternative points. Whether it is strict is marked separately, under the null hypothesis.
+
+Accept fully: the alternative points upward (mu > 180, or mu >= 180), matching "more than 180 cm".
+Reject: the alternative points downward or is two-sided, or there is no alternative.
+:::
+
+:::{.atom part="c" label="assumptions" marks="1"}
+Accept fully: states that observations are independent (or randomly sampled) and that the sample mean is approximately normal, with a reason such as the sample size or the histogram.
+Accept partially (0.5): only one of the two, or both with no reason for normality.
+Reject: no assumptions.
+:::
+
+:::{.atom part="c" label="test" marks="1"}
+Accept fully: a one-sample t-test against 180 with an upper-tailed alternative, showing the test statistic and p-value.
+Accept partially (0.5): a one-sample t-test against 180 with the wrong alternative.
+Reject: a different test, or no test.
+:::
+
+:::{.atom part="c" label="p-value-meaning" marks="1"}
+Accept fully: the p-value is described as the probability of a sample mean (or test statistic) at least this large if the null hypothesis is true.
+Accept partially (0.5): the idea is right but "if the null is true" or "at least this large" is missing.
+Reject: described as the probability that a hypothesis is true or false, or that the result is due to chance; or not described.
+:::
+
+:::{.atom part="c" label="decision" marks="1"}
+Judge only against the p-value the student reports. Do not penalise mistakes in the hypotheses again.
+
+Accept fully: compares the p-value with 0.05 and correctly rejects or fails to reject the null hypothesis.
+Accept partially (0.5): the decision is correct but is not compared with a significance level.
+Reject: no decision, the wrong decision for the p-value, or "accept" the null hypothesis.
+:::
+
+:::{.atom part="c" label="conclusion" marks="1"}
+Accept fully: states in context what the evidence says about the mean height of students, without claiming proof.
+Accept partially (0.5): in context but claims proof or certainty, or refers to the sample rather than the population.
+Reject: no conclusion beyond the decision itself.
+:::
+:::::

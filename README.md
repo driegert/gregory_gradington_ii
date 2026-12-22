@@ -20,4 +20,8 @@ mkdir -p ~/.config/gg2 && touch ~/.config/gg2/privacy.conf   # your private patt
 uv run pytest
 ```
 
+## Bench
+
+`bench/` holds invented questions and answers with planted mistakes, so the correct mark for every atom is known in advance. Each mistake lists the marks it should cost; every other atom must still earn full marks. The format is described in `src/gg2/bench/planted.py`.
+
 MIT licensed.
