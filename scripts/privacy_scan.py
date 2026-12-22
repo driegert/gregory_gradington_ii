@@ -52,6 +52,7 @@ LOCK_FILES = {"uv.lock"}  # private rules only, with the noise below removed
 LOCK_NOISE = re.compile(r"sha256:[0-9a-f]{64}|https://files\.pythonhosted\.org/\S+|\bsize = \d+|upload-time = \S+")
 BINARY_OK: set[str] = set()  # repository paths of binaries checked by eye
 MAX_READ_BYTES = 20_000_000
+COMPRESSED = (b"PK\x03\x04", b"%PDF", b"\x1f\x8b", b"BZh", b"\xfd7zXZ", b"\x28\xb5\x2f\xfd", b"7z\xbc\xaf", b"\xd0\xcf\x11\xe0")
 SCISSORS = "# ------------------------ >8 ------------------------"
 # Commands that read below the directory they are given.
 _WALKERS = r"(?:rg|ag|ack|[ef]?grep|find|fd|fdfind|tree|tar|zip|rsync|scp|cp|du)"
@@ -162,6 +163,15 @@ def scan_history(rules: Rules) -> list[str]:
     return out
 
 
+def _strings(value: object) -> list[str]:
+    """Every string in a tool argument, however deeply nested."""
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        value = [*value.keys(), *value.values()]
+    return [s for v in value for s in _strings(v)] if isinstance(value, list) else []
+
+
 def _words(text: str) -> set[str]:
     """Everything in a tool argument that could be a path."""
     words = {text, *re.split(r"[\s;|&()<>`'\"]+", text)}
@@ -196,18 +206,23 @@ def _relation(target: Path, root: Path) -> str | None:
 
 def hook_verdict(event: dict, rules: Rules) -> str | None:
     """Reason to refuse an agent tool call, or None to allow it."""
-    args = event.get("tool_input") or event.get("toolCall", {}).get("args") or {}
+    if "tool_input" in event:
+        args = event["tool_input"]
+    elif isinstance(event.get("toolCall"), dict):
+        args = event["toolCall"].get("args")
+    else:
+        return "the tool call has no recognisable arguments to check"
+    if isinstance(args, str):
+        try:
+            args = json.loads(args)
+        except ValueError:
+            pass
     if not isinstance(args, dict):
-        return None
+        args = {"value": args}
     cwd = Path(event.get("cwd") or os.getcwd())
     # Argument names differ between agents, so treat every string argument,
     # and every word of it (shell commands), as a possible path.
-    strings = []
-    for value in args.values():
-        if isinstance(value, str):
-            strings.append(value)
-        elif isinstance(value, list):
-            strings += [v for v in value if isinstance(v, str)]
+    strings = _strings(args)
     blob = " ".join(strings)
     words = set().union(*map(_words, strings))
     # Relative paths may start from the working directory, a search tool's
@@ -241,11 +256,13 @@ def hook_verdict(event: dict, rules: Rules) -> str | None:
                     data = fh.read(MAX_READ_BYTES + 1)
             except (OSError, ValueError):
                 continue
-            if b"\0" in data[:8192]:
-                continue  # programs and archives; not readable as text
+            if data.startswith(b"\x7fELF"):
+                continue  # programs named in shell commands
+            if data.startswith(COMPRESSED):
+                return "the file is compressed (PDF, Office or archive) and cannot be checked for student data"
             if len(data) > MAX_READ_BYTES:
                 return "the file is too large to check for student data"
-            text = data.decode("utf-8", "ignore")
+            text = data.replace(b"\0", b"").decode("utf-8", "ignore")  # also reads UTF-16 and SQLite
             if any(rx.search(text) for rx in rules.pii.values()):
                 return "the file matches a student-data pattern"
     return None

@@ -143,6 +143,33 @@ def test_pii_check_has_no_exemption_and_no_partial_pass(rules, tmp_path, monkeyp
     assert ps.hook_verdict(event, rules[0])
 
 
+def test_hook_reads_any_argument_shape(rules, tmp_path):
+    r, secret = rules
+    path = str(secret / "a.qmd")
+    for args in (path, [path], json.dumps({"file_path": path}), {"edits": [{"file": {"path": path}}]}):
+        assert ps.hook_verdict({"cwd": str(tmp_path), "tool_input": args}, r)
+        assert ps.hook_verdict({"cwd": str(tmp_path), "toolCall": {"args": args}}, r)
+    assert ps.hook_verdict({"cwd": str(tmp_path)}, r)  # unknown event shape
+    assert ps.hook_verdict({"cwd": str(tmp_path), "tool_input": {}}, r) is None
+
+
+@pytest.mark.parametrize(
+    "data, refused",
+    [
+        (("id s123456" + AT + "uni.test").encode("utf-16"), True),
+        (b"SQLite format 3\0" + b"\0" * 9000 + ("s123456" + AT + "uni.test").encode(), True),
+        (b"PK\x03\x04rest", True),
+        (b"%PDF-1.7", True),
+        (b"SQLite format 3\0 nothing here", False),
+        (b"\x7fELF\0\0", False),
+    ],
+)
+def test_hook_checks_non_text_files(rules, tmp_path, data, refused):
+    (tmp_path / "f").write_bytes(data)
+    verdict = ps.hook_verdict({"cwd": str(tmp_path), "tool_input": {"file_path": "f"}}, rules[0])
+    assert bool(verdict) == refused
+
+
 @pytest.fixture
 def repo(rules, tmp_path, monkeypatch):
     path = tmp_path / "repo"
